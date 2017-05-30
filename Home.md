@@ -2,17 +2,168 @@
 
 CustomInfra.Simple it's a Simple IoC and DataBase framework that requires [SimpleInjector 4.0.6](https://www.nuget.org/packages/SimpleInjector/4.0.6) and [Entityframwork 6.0](https://www.nuget.org/packages/EntityFramework/6.0.0) to work!
 
-It was designed to **DDD** pattern, that make usage of Services and Repository **Interfaces** and **Code First** Database, that requires Entities and Table Mapping.
+It was designed for **DDD** pattern, that make usage of Services and Repository **Interfaces** and also works with **Code First** Database, that requires Entities and Tables Mapping.
 
-Lets begin.
+Check de solution on google drive: [CustomInfraTutorialSource](https://drive.google.com/drive/folders/0BwB5cCQkHJVxZUtKM3RzbmZVemM)
 
-Three projects has been created:
+**Initial Configuration to Work**
 
-**1 User - CustomInfraTutorialConsole**
+In main application make sure config file has the previous configuration:
+<configSections>
 
-**2 Services - CustomInfraTutorialServices**
+    <section name="CustomInfra.Injector.Simple" type="System.Configuration.NameValueSectionHandler" />
+    <section name="CustomInfra.DataBase.Simple" type="System.Configuration.NameValueSectionHandler" />
 
-**3 Repositories - CustomInfraTutorialRepository**
+</configSections>
 
-In Console make sure config file has the previous configuration:
+To filter dlls of the project for automatic registration of interfaces
+<configSections>
 
+    <CustomInfra.Injector.Simple>
+        <add key="StartNameAssembly" value="CustomInfraTutorial." />
+    </CustomInfra.Injector.Simple>
+
+</configSections>
+
+To filter the repository dlls on base directory that starts with given name for automatic table mapping
+<configSections>
+
+    <CustomInfra.DataBase.Simple>
+        <add key="StartNameAssembly" value="CustomInfraTutorial.Repo" />
+    </CustomInfra.DataBase.Simple>
+
+</configSections>
+
+**Application Start and Previous Configuration**
+
+Still in the main project, on start class ('program.cs' for console and form and 'global.ascx' for web) register the IDbContextInfra with Scoped LifeCycle. For the context to be singleton, but only inside the scope. That way, it will be shared with the others repositoriy instances inside the scope.
+
+Still on start class call 'StartAttributeRegistration' method to start the assembly registration for interfaces that contains 'IoCInfraRegister' notation.
+
+<configSections>
+
+    IoCInfra.Container.Register<IDbInfraContext, DbContextInfra>(IoCInfraLifeCycle.Scoped, "ConnStringName");
+    IoCInfra.StartAttributeRegistration();
+
+</configSections>
+
+**Automatic interface registration for dependency injection**
+
+To get the Implemetation objects you should use 'IoCInfra.Container.GetInstance' method. For example:
+<configSections>
+
+    var serviceTest = IoCInfra.Container.GetInstance<IServiceTest>();
+
+</configSections>
+
+The interface 'IServiceTest' must have the 'IoCInfraRegister' attribute notation. As the example below:
+<configSections>
+
+    [IoCInfraRegister]
+    public interface IServiceTest
+    {
+    }
+
+</configSections>
+ 
+That way, the 'StartAttributeRegistration' method will work when its been called and will register on the containter all the interfaces that contains 'IoCInfraRegister' notation and its implementation classes. As long as the assemblies, in the base directory, have the initial name setted on **Initial Configuration to Work**.
+
+**Repository Interfaces**
+
+To use the inversion of control in repositories, make sure that the interfaces will inherit from 'IDbInfraRepository<>'.
+Don't forget the 'IoCInfraRegister' notation.
+<configSections>
+
+    [IoCInfraRegister]
+    public interface IEntityRepository : IDbInfraRepository<EntityObj>
+    {
+    }
+
+</configSections>
+
+**Repository Classes**
+
+To Repository classes works, make sure that it will inherit from 'DbInfraRepository<>'.
+
+That way, the whole package of methods, dbEntities and context will be enabled to usage.
+
+<configSections>
+
+    public class EntityRepository : DbInfraRepository<EntityObj>, IEntityRepository
+    {
+        public List<EntityObj> Select(string nome)
+        {
+            return (from p in DbEntity
+                    where p.Nome.Contains(nome)
+                    select p).ToList();
+        }
+
+        public List<CustomEntityObj> SelectCustomEntity()
+        {
+            return SqlQuery<CustomEntityObj>("Select T.Id Id, T.Descricao Descricao from Tabela_Teste T").ToList();
+        }
+ 
+        public void DeleteCustom()
+        {
+            ExecuteSqlCommand("Delete from Tabela_Teste");
+        }
+    }
+
+</configSections>
+
+**Mapping**
+
+To automatic mapping configuration on DbContext, make sure that the MapClass has the 'DbInfraMap' notation.
+<configSections>
+
+    [DbInfraMap]
+    public class EntityMap : EntityTypeConfiguration<EntityObj>
+    {
+    }
+
+</configSections>
+
+When DbContext its been called for a repository class, it will seek the repository assemblies, in the base directory, that have the initial name setted on **Initial Configuration to Work**.
+
+**Working with the repositories on Services**
+
+To work with repository in service implementations, make sure that the wole set of repository usages are inside the scope in 'IoCInfra.BeginScope()' using.
+
+The repository infra will provide Add, Update, Delete, SaveChanges methods and the EntityRepository methods signatures as well.
+<configSections>
+
+    public class ServiceTest : IServiceTest
+    {
+        readonly IEntityRepository entityRepo;
+
+        public ServiceTest(IEntityRepository entityRepo)
+        {
+            this.entityRepo = entityRepo;
+        }
+
+        public void TestMethod()
+        {
+            using (IoCInfra.BeginScope())
+            {
+                var entitiesObjs = entityRepo.ConsultarPorNome("José");
+                
+                var otherEntitiesInside = pessoas.SelectMany(x => x.Telefones).ToList();
+
+                otherEntitiesInside[0].Numero = "55555555555";
+                otherEntitiesInside[1].Numero = "22222222222";
+
+                entityRepo.SaveChanges();
+
+                entityRepo.Add(new EntityObj {Nome = "Joel"});
+                entityRepo.DeleteById(1);
+
+                entityRepo.SaveChanges();
+            }
+        }
+    }
+
+</configSections>
+
+There is no problem if you are using two or more repositories, as long as they are inside the scope, they will share the same DbContext, if the IDbContextInfra had been registered as scoped lifecycle, if it haven't, you don't need the Scope, each repository will have its own DbContext acoording to the chosen life cycle.
+
+**Thanks for reading**
