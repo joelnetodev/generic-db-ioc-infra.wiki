@@ -4,7 +4,7 @@ CustomInfra.Simple it's a Simple IoC and DataBase framework that requires [Simpl
 
 It was designed for **DDD** pattern, that make usage of Services and Repository **Interfaces** and also works with **Code First** Database, that requires Entities and Tables Mapping.
 
-Check the solution example on google drive: [CustomInfraTutorialSource](https://drive.google.com/open?id=0ByGaSJ0W1rlgSTc2dlpDTTFuc1E)
+Take a look on the solution example on google drive: [CustomInfraTutorialSource](https://drive.google.com/open?id=0ByGaSJ0W1rlgSTc2dlpDTTFuc1E)
 
 **Initial Configuration to Work**
 
