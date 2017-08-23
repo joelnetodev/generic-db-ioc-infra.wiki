@@ -4,11 +4,11 @@ CustomInfra.Simple it's a Simple IoC and DataBase framework that requires [Simpl
 
 It was designed for **DDD** pattern, that make usage of Services and Repository **Interfaces** and also works with **Code First** Database, that requires Entities and Tables Mapping.
 
-Check de solution on google drive: [CustomInfraTutorialSource](https://drive.google.com/drive/folders/0BwB5cCQkHJVxZUtKM3RzbmZVemM)
+Check de solution on google drive: [CustomInfraTutorialSource](https://drive.google.com/open?id=0ByGaSJ0W1rlgSTc2dlpDTTFuc1E)
 
 **Initial Configuration to Work**
 
-In main application make sure config file has the previous configuration:
+In main application make sure the config file has the previous configuration:
 <configSections>
 
     <section name="CustomInfra.Injector.Simple" type="System.Configuration.NameValueSectionHandler" />
@@ -16,7 +16,7 @@ In main application make sure config file has the previous configuration:
 
 </configSections>
 
-To filter dlls of the project for automatic registration of interfaces
+To filter the repository dlls on base directory that starts with given name for automatic registration of interfaces
 <configSections>
 
     <CustomInfra.Injector.Simple>
@@ -25,7 +25,7 @@ To filter dlls of the project for automatic registration of interfaces
 
 </configSections>
 
-To filter the repository dlls on base directory that starts with given name for automatic table mapping
+To filter the repository dlls on base directory that starts with given name for automatic table mapping on DbContext
 <configSections>
 
     <CustomInfra.DataBase.Simple>
