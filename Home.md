@@ -172,8 +172,9 @@ To register another implementation in code, juste use the container register. An
 
 <configSections>
 
-IoCInfra.Container.Register<IinterfaceTeste, ClassTeste>();
-var serviceTestInstance = IoCInfra.Container.GetInstance<IServiceTest>();
+    IoCInfra.Container.Register<IinterfaceTeste, ClassTeste>();
+
+    var serviceTestInstance = IoCInfra.Container.GetInstance<IServiceTest>();
 
 </configSections>
 
