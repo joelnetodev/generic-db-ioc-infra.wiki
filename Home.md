@@ -166,11 +166,14 @@ The repository infra will provide Add, Update, Delete, SaveChanges methods and t
 
 There is no problem if you are using two or more repositories, as long as they are inside the scope, they will share the same DbContext if the IDbContextInfra had been registered as scoped lifecycle, if it had not, it doesn't need the Scope, thus each repository will have its own DbContext, acoording to the chosen life cycle (but it will not be disposed).
 
-To use the service, just get an instance on the container
+**Using the container**
+
+To register another implementation in code, juste use the container register. And to use the service instance, just get an instance on the container.
 
 <configSections>
 
-var serviceTest = IoCInfra.Container.GetInstance<IServiceTest>();
+IoCInfra.Container.Register<IinterfaceTeste, ClassTeste>();
+var serviceTestInstance = IoCInfra.Container.GetInstance<IServiceTest>();
 
 </configSections>
 
