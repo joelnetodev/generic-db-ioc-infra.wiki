@@ -21,6 +21,8 @@ To filter the repository dlls on base directory that starts with given name for 
 
     <CustomInfra.Injector.Simple>
         <add key="StartNameAssembly" value="CustomInfraTutorial." />
+        or
+        <add key="StartNameAssembly" value="CustomInfraTutorial.Repo,OtherDll.Service" />
     </CustomInfra.Injector.Simple>
 
 </configSections>
@@ -30,19 +32,23 @@ To filter the repository dlls on base directory that starts with given name for 
 
     <CustomInfra.DataBase.Simple>
         <add key="StartNameAssembly" value="CustomInfraTutorial.Repo" />
+        or
+       <add key="StartNameAssembly" value="CustomInfraTutorial.Repo,OtherDll.Map" />
     </CustomInfra.DataBase.Simple>
 
 </configSections>
 
+You can put as many assembly as you want, as long as you use ',' to separete them.
+
 **Application Start and Previous Configuration**
 
-Still in the main project, on start class ('program.cs' for console and form and 'global.ascx' for web) register the IDbContextInfra with Scoped LifeCycle. For the context to be singleton, but only inside the scope. That way, it will be shared with the others repositoriy instances inside the scope.
+Still in the main project, on start class ('program.cs' for console and form and 'global.ascx' for web) call 'StartDbContextConfiguration' method to register the IDbContextInfra with Scoped LifeCycle and initiate by reflection the mapped CodeFirst classes with the 'DbInfraMap' attribute.
 
-Still on start class call 'StartAttributeRegistration' method to start the assembly registration for interfaces that contains 'IoCInfraRegister' notation.
+Still on start class, call 'StartAttributeRegistration' method to start the assembly registration for interfaces that contains 'IoCInfraRegister' attribute.
 
 <configSections>
 
-    IoCInfra.Container.Register<IDbInfraContext, DbContextInfra>(IoCInfraLifeCycle.Scoped, "ConnStringName");
+    DbInfra.StartDbContextConfiguration("ConnectionStringName");
     IoCInfra.StartAttributeRegistration();
 
 </configSections>
@@ -105,7 +111,26 @@ That way, the whole package of methods, dbEntities and context will be enabled t
  
         public void DeleteCustom()
         {
-            ExecuteSqlCommand("Delete from Tabela_Teste");
+            SqlCommand("Delete from Tabela_Teste");
+        }
+    }
+
+</configSections>
+
+You can also use a non-generic repository. As you don't have a entity POCO typed, you are just allowed to use 'SqlQuery' and 'SqlCommand' from Repository inheritance:
+
+<configSections>
+
+    public class OtherEntityRepository : DbInfraRepository, IOtherEntityRepository
+    {
+        public List<CustomEntityObj> SelectCustomEntity()
+        {
+            return SqlQuery<CustomEntityObj>("Select T.Id Id, T.Descricao Descricao from Tabela_Teste T").ToList();
+        }
+ 
+        public void DeleteCustom()
+        {
+            SqlCommand("Delete from Tabela_Teste");
         }
     }
 
