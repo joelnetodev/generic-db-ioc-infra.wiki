@@ -161,9 +161,10 @@ You can also use a non-generic repository. As you don't have a entity POCO typed
 
 **Working with the repositories on Services**
 
-To work with repository in service implementations, make sure that the wole set of repository usages are inside the scope in 'IoCInfra.BeginScope()' using.
+To work with repository in service implementations, make sure that the whole set of repository usages are inside the scope in 'IoCInfra.BeginScope()' usings (because DbContext has been registered for ScopedLifeCycle, to dispose the object when it ends and memory usage issues).
 
-The repository infra will provide Add, Update, Delete, SaveChanges methods and the EntityRepository methods signatures as well.
+The repository infra provides Add, Update, Delete, SaveChanges methods and the interface-created methods signatures as well.
+
 <configSections>
 
     public class ServiceTest : IServiceTest
@@ -197,7 +198,5 @@ The repository infra will provide Add, Update, Delete, SaveChanges methods and t
     }
 
 </configSections>
-
-There is no problem if you are using two or more repositories, as long as they are inside the scope, they will share the same DbContext if the IDbContextInfra had been registered as scoped lifecycle, if it had not, it doesn't need the Scope, thus each repository will have its own DbContext, acoording to the chosen life cycle (but it will not be disposed).
 
 **Thanks for reading**
