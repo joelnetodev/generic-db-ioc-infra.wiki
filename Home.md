@@ -36,7 +36,7 @@ To filter the dlls on base directory that starts with given name for automatic r
     <CustomInfra.Injector.Simple>
         <add key="StartNameAssembly" value="CustomInfraTutorial." />
         or
-        <add key="StartNameAssembly" value="CustomInfraTutorial.Repo,OtherDll.Service" />
+        <add key="StartNameAssembly" value="CustomInfraTutorial.Repo;OtherDll.Service" />
     </CustomInfra.Injector.Simple>
 
 </configSections>
@@ -48,12 +48,12 @@ To filter the dlls on base directory that starts with given name for automatic t
     <CustomInfra.DataBase.Simple>
         <add key="StartNameAssembly" value="CustomInfraTutorial.Repo" />
         or
-       <add key="StartNameAssembly" value="CustomInfraTutorial.Repo,OtherDll.Map" />
+       <add key="StartNameAssembly" value="CustomInfraTutorial.Repo;OtherDll.Map" />
     </CustomInfra.DataBase.Simple>
 
 </configSections>
 
-You can put as many assemblies as you want, as long as you use ',' to separete them.
+You can put as many assemblies as you want, as long as you use ';' to separete them.
 
 **Application Start**
 
