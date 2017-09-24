@@ -53,7 +53,7 @@ To filter the dlls on base directory that starts with given name for automatic t
 
 </configSections>
 
-You can put as many assembly as you want, as long as you use ',' to separete them.
+You can put as many assemblies as you want, as long as you use ',' to separete them.
 
 **Application Start**
 
@@ -95,7 +95,7 @@ To automatic mapping configuration on DbContext, make sure that the MapClass has
 
 </configSections>
 
-When DbContext its been called for a repository class, it will seek the repository assemblies, in the base directory, that have the initial name setted on **Initial Configuration to Work**.
+When DbContext its been called for a repository class, it will seek the repository assemblies, in the base directory, that have the initial name setted on **Previous Configuration to Work**.
 
 **Repository Interfaces**
 
