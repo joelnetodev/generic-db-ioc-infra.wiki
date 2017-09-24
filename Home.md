@@ -6,9 +6,22 @@ It was designed for **DDD** pattern, that make usage of Services and Repository 
 
 Take a look on the solution example on google drive: [CustomInfraTutorialSource](https://drive.google.com/open?id=0ByGaSJ0W1rlgSTc2dlpDTTFuc1E)
 
-**Initial Configuration to Work**
+**Using the container**
 
-In main application make sure the config file has the previous configuration:
+To register another implementation in code, juste use the container register. And to use the service instance, just get an instance on the container.
+
+<configSections>
+
+    IoCInfra.Container.Register<IinterfaceTeste, ClassTeste>();
+
+    var serviceTestInstance = IoCInfra.Container.GetInstance<IServiceTest>();
+
+</configSections>
+
+**Previous Configuration to Work**
+
+To use the automatic Dependency Injection or/and automatic DbContext configuration, in main application make sure the config file has the following lines:
+
 <configSections>
 
     <section name="CustomInfra.Injector.Simple" type="System.Configuration.NameValueSectionHandler" />
@@ -16,7 +29,8 @@ In main application make sure the config file has the previous configuration:
 
 </configSections>
 
-To filter the repository dlls on base directory that starts with given name for automatic registration of interfaces
+To filter the dlls on base directory that starts with given name for automatic registration of interfaces:
+
 <configSections>
 
     <CustomInfra.Injector.Simple>
@@ -27,7 +41,8 @@ To filter the repository dlls on base directory that starts with given name for 
 
 </configSections>
 
-To filter the repository dlls on base directory that starts with given name for automatic table mapping on DbContext
+To filter the dlls on base directory that starts with given name for automatic table mapping on DbContext:
+
 <configSections>
 
     <CustomInfra.DataBase.Simple>
@@ -40,11 +55,11 @@ To filter the repository dlls on base directory that starts with given name for 
 
 You can put as many assembly as you want, as long as you use ',' to separete them.
 
-**Application Start and Previous Configuration**
+**Application Start**
 
-Still in the main project, on start class ('program.cs' for console and form and 'global.ascx' for web) call 'StartDbContextConfiguration' method to register the IDbContextInfra with Scoped LifeCycle and initiate by reflection the mapped CodeFirst classes with the 'DbInfraMap' attribute.
+Still in the main project, on start class (like 'program.cs' for console and form and 'global.ascx' for web) call 'StartDbContextConfiguration' method to register the IDbContextInfra with Scoped LifeCycle and initiate by reflection the mapped CodeFirst classes with the 'DbInfraMap' attribute.
 
-Still on start class, call 'StartAttributeRegistration' method to start the assembly registration for interfaces that contains 'IoCInfraRegister' attribute.
+Still on start class, call 'StartAttributeRegistration' method to initiate by reflection the registration for interfaces that contains 'IoCInfraRegister' attribute.
 
 <configSections>
 
@@ -55,14 +70,8 @@ Still on start class, call 'StartAttributeRegistration' method to start the asse
 
 **Automatic interface registration for dependency injection**
 
-To get the Implemetation objects you should use 'IoCInfra.Container.GetInstance' method. For example:
-<configSections>
-
-    var serviceTest = IoCInfra.Container.GetInstance<IServiceTest>();
-
-</configSections>
-
 The interface 'IServiceTest' must have the 'IoCInfraRegister' attribute notation. As the example below:
+
 <configSections>
 
     [IoCInfraRegister]
@@ -72,7 +81,21 @@ The interface 'IServiceTest' must have the 'IoCInfraRegister' attribute notation
 
 </configSections>
  
-That way, the 'StartAttributeRegistration' method will work when its been called and will register on the containter all the interfaces that contains 'IoCInfraRegister' notation and its implementation classes. As long as the assemblies, in the base directory, have the initial name setted on **Initial Configuration to Work**.
+That way, the 'StartAttributeRegistration' method will work when its been called and will register on the containter all the interfaces that contains 'IoCInfraRegister' attribute and its implementation classes. As long as the assemblies, in the base directory, have the initial name setted on **Previous Configuration to Work**.
+
+**Mapping**
+
+To automatic mapping configuration on DbContext, make sure that the MapClass has the 'DbInfraMap' notation.
+<configSections>
+
+    [DbInfraMap]
+    public class EntityMap : EntityTypeConfiguration<EntityObj>
+    {
+    }
+
+</configSections>
+
+When DbContext its been called for a repository class, it will seek the repository assemblies, in the base directory, that have the initial name setted on **Initial Configuration to Work**.
 
 **Repository Interfaces**
 
@@ -136,20 +159,6 @@ You can also use a non-generic repository. As you don't have a entity POCO typed
 
 </configSections>
 
-**Mapping**
-
-To automatic mapping configuration on DbContext, make sure that the MapClass has the 'DbInfraMap' notation.
-<configSections>
-
-    [DbInfraMap]
-    public class EntityMap : EntityTypeConfiguration<EntityObj>
-    {
-    }
-
-</configSections>
-
-When DbContext its been called for a repository class, it will seek the repository assemblies, in the base directory, that have the initial name setted on **Initial Configuration to Work**.
-
 **Working with the repositories on Services**
 
 To work with repository in service implementations, make sure that the wole set of repository usages are inside the scope in 'IoCInfra.BeginScope()' using.
@@ -190,17 +199,5 @@ The repository infra will provide Add, Update, Delete, SaveChanges methods and t
 </configSections>
 
 There is no problem if you are using two or more repositories, as long as they are inside the scope, they will share the same DbContext if the IDbContextInfra had been registered as scoped lifecycle, if it had not, it doesn't need the Scope, thus each repository will have its own DbContext, acoording to the chosen life cycle (but it will not be disposed).
-
-**Using the container**
-
-To register another implementation in code, juste use the container register. And to use the service instance, just get an instance on the container.
-
-<configSections>
-
-    IoCInfra.Container.Register<IinterfaceTeste, ClassTeste>();
-
-    var serviceTestInstance = IoCInfra.Container.GetInstance<IServiceTest>();
-
-</configSections>
 
 **Thanks for reading**
