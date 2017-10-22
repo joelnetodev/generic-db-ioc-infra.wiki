@@ -123,6 +123,8 @@ That way, the whole package of methods, dbEntities and context will be enabled t
         public List<EntityObj> Select(string nome)
         {
             return (from p in DbEntity
+                    join o in SetDbEntity<OtherMappedEntity>()
+                    on o.Id equals p.OtherId
                     where p.Nome.Contains(nome)
                     select p).ToList();
         }
