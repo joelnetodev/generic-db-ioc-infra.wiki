@@ -55,6 +55,8 @@ To filter the dlls on base directory that starts with given name for automatic t
 
 You can put as many assemblies as you want, as long as you use ',' to separete them.
 
+On previous versions the key name is 'StartNameAssembly', separeted by ';'.
+
 **Application Start**
 
 Still in the main project, on start class (like 'program.cs' for console and form and 'global.ascx' for web) call 'StartDbContextConfiguration' method to register the IDbContextInfra with Scoped LifeCycle and initiate by reflection the mapped CodeFirst classes with the 'DbInfraMap' attribute.
