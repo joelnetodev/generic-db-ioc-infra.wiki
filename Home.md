@@ -55,7 +55,7 @@ To filter the dlls on base directory that starts with given name for automatic t
 
 You can put as many assemblies as you want, as long as you use ',' to separete them.
 
-On previous versions the key name is 'StartNameAssembly', separeted by ';'.
+For versions under 6.0 the key name is 'StartNameAssembly', separeted by ';'.
 
 **Application Start**
 
@@ -143,6 +143,8 @@ That way, the whole package of methods, dbEntities and context will be enabled t
     }
 
 </configSections>
+
+For versions under 6.0 there is no SetDbEntity<>() for join statement.
 
 You can also use a non-generic repository. As you don't have a entity POCO typed, you are just allowed to use 'SqlQuery' and 'SqlCommand' from Repository inheritance:
 
