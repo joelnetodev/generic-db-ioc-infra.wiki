@@ -34,9 +34,9 @@ To filter the dlls on base directory that starts with given name for automatic r
 <configSections>
 
     <CustomInfra.Injector.Simple>
-        <add key="StartNameAssembly" value="CustomInfraTutorial." />
+        <add key="StartNameAssemblies" value="CustomInfraTutorial." />
         or
-        <add key="StartNameAssembly" value="CustomInfraTutorial.Repo,OtherDll.Service" />
+        <add key="StartNameAssemblies" value="CustomInfraTutorial.Repo,OtherDll.Service" />
     </CustomInfra.Injector.Simple>
 
 </configSections>
@@ -46,9 +46,9 @@ To filter the dlls on base directory that starts with given name for automatic t
 <configSections>
 
     <CustomInfra.DataBase.Simple>
-        <add key="StartNameAssembly" value="CustomInfraTutorial.Repo" />
+        <add key="StartNameAssemblies" value="CustomInfraTutorial.Repo" />
         or
-       <add key="StartNameAssembly" value="CustomInfraTutorial.Repo,OtherDll.Map" />
+       <add key="StartNameAssemblies" value="CustomInfraTutorial.Repo,OtherDll.Map" />
     </CustomInfra.DataBase.Simple>
 
 </configSections>
