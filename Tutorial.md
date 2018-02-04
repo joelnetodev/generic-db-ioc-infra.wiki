@@ -78,8 +78,7 @@ The interface 'IServiceTest' must have the 'IoCInfraRegister' attribute notation
 
     [IoCInfraRegister]
     public interface IServiceTest
-    {
-    }
+    {   ...   }
 
 </configSections>
  
@@ -92,8 +91,7 @@ To automatic mapping configuration on DbContext, make sure that the MapClass has
 
     [DbInfraMap]
     public class EntityMap : EntityTypeConfiguration<EntityObj>
-    {
-    }
+    {   ...   }
 
 </configSections>
 
@@ -107,8 +105,7 @@ Don't forget the 'IoCInfraRegister' notation.
 
     [IoCInfraRegister]
     public interface IEntityRepository : IDbInfraRepository<EntityObj>
-    {
-    }
+    {   ...   }
 
 </configSections>
 
@@ -125,20 +122,19 @@ That way, the whole package of methods, dbEntities and context will be enabled t
         public List<EntityObj> Select(string nome)
         {
             return (from p in DbEntity
-                    join o in SetDbEntity<OtherMappedEntity>()
-                    on o.Id equals p.OtherId
+                    join o in SetDbEntity<OtherMappedEntity>() on o.Id equals p.OtherId
                     where p.Nome.Contains(nome)
                     select p).ToList();
         }
 
         public List<CustomEntityObj> SelectCustomEntity()
         {
-            return SqlQuery<CustomEntityObj>("Select T.Id Id, T.Descricao Descricao from Tabela_Teste T").ToList();
+            return ExecuteSqlQuery<CustomEntityObj>("Select T.Id Id, T.Descricao Descricao from Tabela_Teste T").ToList();
         }
  
         public void DeleteCustom()
         {
-            SqlCommand("Delete from Tabela_Teste");
+            ExecuteSqlCommand("Delete from Tabela_Teste");
         }
     }
 
@@ -146,21 +142,19 @@ That way, the whole package of methods, dbEntities and context will be enabled t
 
 For versions under 6.0 there is no SetDbEntity<>() for join statement.
 
-You can also use a non-generic repository. As you don't have a entity POCO typed, you are just allowed to use 'SqlQuery' and 'SqlCommand' from Repository inheritance:
+You can also use a non-generic repository. As you don't have a entity POCO typed, you are just allowed to use 'ExecuteSqlQuery' and 'ExecuteSqlCommand' from Repository inheritance.
+
+For versions under 6.5 the methods names are 'SqlQuery' and 'SqlCommand' :
 
 <configSections>
 
     public class OtherEntityRepository : DbInfraRepository, IOtherEntityRepository
     {
         public List<CustomEntityObj> SelectCustomEntity()
-        {
-            return SqlQuery<CustomEntityObj>("Select T.Id Id, T.Descricao Descricao from Tabela_Teste T").ToList();
-        }
+        {   ...   }
  
         public void DeleteCustom()
-        {
-            SqlCommand("Delete from Tabela_Teste");
-        }
+        {   ...   }
     }
 
 </configSections>
@@ -176,7 +170,6 @@ The repository infra provides Add, Update, Delete, SaveChanges methods and the i
     public class ServiceTest : IServiceTest
     {
         readonly IEntityRepository entityRepo;
-
         public ServiceTest(IEntityRepository entityRepo)
         {
             this.entityRepo = entityRepo;
@@ -184,22 +177,71 @@ The repository infra provides Add, Update, Delete, SaveChanges methods and the i
 
         public void TestMethod()
         {
-            using (IoCInfra.BeginScope())
-            {
-                var entitiesObjs = entityRepo.ConsultarPorNome("José");
+            var entitiesObjs = entityRepo.ConsultarPorNome("José");
                 
-                var otherEntitiesInside = pessoas.SelectMany(x => x.Telefones).ToList();
+            var otherEntitiesInside = pessoas.SelectMany(x => x.Telefones).ToList();
 
-                otherEntitiesInside[0].Numero = "55555555555";
-                otherEntitiesInside[1].Numero = "22222222222";
+            otherEntitiesInside[0].Numero = "55555555555";
+            otherEntitiesInside[1].Numero = "22222222222";
 
-                entityRepo.SaveChanges();
+            entityRepo.SaveChanges();
 
-                entityRepo.Add(new EntityObj {Nome = "Joel"});
-                entityRepo.DeleteById(1);
+            entityRepo.Add(new EntityObj {Nome = "Joel"});
+            entityRepo.DeleteById(1);
 
-                entityRepo.SaveChanges();
+            entityRepo.SaveChanges();
+        }
+    }
+
+</configSections>
+
+**DbContext Lifecycle**
+
+The DbContext lifecyle is **Scoped**, which means that must be created a scope to work inside of it.
+Is also possible to begin a scope with transaction to commit or rollback a series of changes.
+
+The example bellow shows how to call a method from a service that uses respository to perform some action in database.
+
+<configSections>
+
+    public class ServiceController : Controller
+    {
+        public void PerformSomeAction()
+        {
+            var servInstance= IoCInfra.Container.GetInstance<IServiceTest>();
+
+            using (DbInfra.BeginDbContextScope())
+            {
+                servInstance.TestMethod();
             }
+
+            or
+
+            using (var dbScope = DbInfra.BeginDbContextScopeWithTransaction(IsolationLevel.ReadUncommitted))
+            {
+                servInstance.TestMethod();
+
+                dbScope.Commit();
+            }
+        }
+    }
+
+</configSections>
+
+For versions under 6.5 there are no transactions support implemented and the scope is created by the container as: 'using (IoCInfra.BeginScope())'.
+
+To use transaction with the previous versions, the example bellow can be followed: 
+
+<configSections>
+
+    var servInstance= IoCInfra.Container.GetInstance<IServiceTest>();
+
+    using (IoCInfra.BeginScope())
+    {
+        using (TransactionScope tran = new TransactionScope())
+        {
+            servInstance.TestMethod();
+            tran.Complete();
         }
     }
 
