@@ -215,7 +215,7 @@ The example bellow shows how to call a method from a service that uses resposito
 
 </configSections>
 
-For versions under 6.5 there are no transactions support implemented and the scope is created by the container as: 'using (IoCInfra.BeginScope())'.
+For versions under 6.5 there are no transactions support implemented and the scope is created by the IoCInfra as: 'using (IoCInfra.BeginScope())'.
 
 To use transaction with the previous versions, the example bellow can be followed: 
 
