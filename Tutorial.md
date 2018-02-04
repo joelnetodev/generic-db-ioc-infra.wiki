@@ -48,7 +48,7 @@ To filter the dlls on base directory that starts with given name for automatic t
     <CustomInfra.DataBase.Simple>
         <add key="StartNameAssemblies" value="CustomInfraTutorial.Repo" />
         or
-       <add key="StartNameAssemblies" value="CustomInfraTutorial.Repo,OtherDll.Map" />
+        <add key="StartNameAssemblies" value="CustomInfraTutorial.Repo,OtherDll.Map" />
     </CustomInfra.DataBase.Simple>
 
 </configSections>
