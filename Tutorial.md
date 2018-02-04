@@ -142,22 +142,9 @@ That way, the whole package of methods, dbEntities and context will be enabled t
 
 For versions under 6.0 there is no SetDbEntity<>() for join statement.
 
-You can also use a non-generic repository. As you don't have a entity POCO typed, you are just allowed to use 'ExecuteSqlQuery' and 'ExecuteSqlCommand' from Repository inheritance.
+You can also use a non-generic repository 'DbInfraRepository'. As you don't have a entity POCO typed, you are just allowed to use 'ExecuteSqlQuery' and 'ExecuteSqlCommand' from Repository inheritance.
 
 For versions under 6.5 the methods names are 'SqlQuery' and 'SqlCommand' :
-
-<configSections>
-
-    public class OtherEntityRepository : DbInfraRepository, IOtherEntityRepository
-    {
-        public List<CustomEntityObj> SelectCustomEntity()
-        {   ...   }
- 
-        public void DeleteCustom()
-        {   ...   }
-    }
-
-</configSections>
 
 **Working with the repositories on Services**
 
