@@ -70,6 +70,8 @@ Still on start class, call 'StartAttributeRegistration' method to initiate by re
 
 </configSections>
 
+For version 7.0, there is an overload of 'StartDbContextConfiguration' method to every DbContext be created with a transaction with a setted Isolation Level. If 'SaveChanges' was called with parameter 'true', then the transaction will be commited. If was not, the transaction will be rollback by the Dispose of the DbContext. Take a look at **Working with the repositories on Services** and **DbContext Lifecycle** for more information.
+
 **Automatic interface registration for dependency injection**
 
 The interface 'IServiceTest' must have the 'IoCInfraRegister' attribute notation. As the example below:
@@ -184,7 +186,9 @@ The repository infra provides Add, Update, Delete, SaveChanges methods and the i
 
 **DbContext Lifecycle**
 
-The DbContext lifecyle is **Scoped**, which means that must be created a scope to work inside of it.
+For version 7.0, the DbContext lifecyle is **PerWebRequest**, witch means that every request it's a new dbcontext that is disposed by the end of the request. **No need to use inside some scope or previous configuration**.
+
+For version 6.5, the DbContext lifecyle is **Scoped**, which means that must be created a scope to work inside of it.
 Is also possible to begin a scope with transaction to commit or rollback a series of changes.
 
 The example bellow shows how to call a method from a service that uses respository to perform some action in database.
